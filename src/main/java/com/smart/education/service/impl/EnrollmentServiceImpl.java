@@ -83,7 +83,9 @@ public class EnrollmentServiceImpl extends ServiceImpl<EnrollmentMapper, Enrollm
     @Override
     public Page<Enrollment> getMyEnrollments(Integer pageNum, Integer pageSize, Integer status) {
         Long studentId = UserContext.getUserId();
-        Page<Enrollment> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<Enrollment> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<Enrollment> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Enrollment::getStudentId, studentId)
                 .eq(Enrollment::getDeleted, 0);

@@ -34,6 +34,6 @@ public class AuthController {
 
     @PostMapping("/logout")
     public Result<Void> logout() {
-        return Result.success("退出登录成功");
+        return Result.success("退出登录成功", null);
     }
 }

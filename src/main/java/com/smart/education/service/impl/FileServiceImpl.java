@@ -25,7 +25,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -113,13 +119,14 @@ public class FileServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> imple
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public String uploadChunk(String fileMd5, Integer chunkIndex, MultipartFile file) {
         String chunkKey = "chunk:" + fileMd5;
-        Map<String, Object> chunkInfo = (Map<String, Object>) redisTemplate.opsForValue().get(chunkKey);
-
-        if (chunkInfo == null) {
+        Object obj = redisTemplate.opsForValue().get(chunkKey);
+        if (!(obj instanceof Map)) {
             throw new IllegalArgumentException("分片上传未初始化或已过期");
         }
+        Map<String, Object> chunkInfo = (Map<String, Object>) obj;
 
         String chunkDir = uploadPath + "chunks/" + fileMd5 + "/";
         FileUtil.mkdir(chunkDir);
@@ -131,12 +138,19 @@ public class FileServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> imple
             throw new RuntimeException("分片上传失败", e);
         }
 
-        Set<Integer> uploadedChunks = (Set<Integer>) chunkInfo.getOrDefault("uploadedChunks", new HashSet<>());
+        Set<Integer> uploadedChunks;
+        Object uploadedObj = chunkInfo.getOrDefault("uploadedChunks", new HashSet<>());
+        if (uploadedObj instanceof Set) {
+            uploadedChunks = (Set<Integer>) uploadedObj;
+        } else {
+            uploadedChunks = new HashSet<>();
+        }
         uploadedChunks.add(chunkIndex);
         chunkInfo.put("uploadedChunks", uploadedChunks);
         redisTemplate.opsForValue().set(chunkKey, chunkInfo, 24, TimeUnit.HOURS);
 
-        int chunkCount = (int) chunkInfo.get("chunkCount");
+        Object countObj = chunkInfo.get("chunkCount");
+        int chunkCount = countObj instanceof Integer ? (Integer) countObj : 0;
         if (uploadedChunks.size() == chunkCount) {
             return "ready_to_merge";
         }
@@ -146,13 +160,14 @@ public class FileServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> imple
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @SuppressWarnings("unchecked")
     public FileInfo mergeChunks(String fileMd5, String fileName, String fileType) {
         String chunkKey = "chunk:" + fileMd5;
-        Map<String, Object> chunkInfo = (Map<String, Object>) redisTemplate.opsForValue().get(chunkKey);
-
-        if (chunkInfo == null) {
+        Object obj = redisTemplate.opsForValue().get(chunkKey);
+        if (!(obj instanceof Map)) {
             throw new IllegalArgumentException("分片上传未初始化或已过期");
         }
+        Map<String, Object> chunkInfo = (Map<String, Object>) obj;
 
         String typePath = "video".equals(fileType) ? videoPath : imagePath;
         String datePath = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
@@ -165,7 +180,8 @@ public class FileServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> imple
         String relativePath = relativeDir + newFileName;
         String fullPath = uploadPath + relativePath;
 
-        int chunkCount = (int) chunkInfo.get("chunkCount");
+        Object countObj = chunkInfo.get("chunkCount");
+        int chunkCount = countObj instanceof Integer ? (Integer) countObj : 0;
         String chunkDir = uploadPath + "chunks/" + fileMd5 + "/";
 
         try (RandomAccessFile raf = new RandomAccessFile(fullPath, "rw")) {

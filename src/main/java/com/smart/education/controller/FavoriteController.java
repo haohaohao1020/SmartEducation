@@ -24,13 +24,13 @@ public class FavoriteController {
     @PostMapping("/add/{courseId}")
     public Result<Void> addFavorite(@PathVariable Long courseId) {
         favoriteService.addFavorite(courseId);
-        return Result.success("收藏成功");
+        return Result.success("收藏成功", null);
     }
 
     @PostMapping("/remove/{courseId}")
     public Result<Void> removeFavorite(@PathVariable Long courseId) {
         favoriteService.removeFavorite(courseId);
-        return Result.success("取消收藏成功");
+        return Result.success("取消收藏成功", null);
     }
 
     @GetMapping("/my")

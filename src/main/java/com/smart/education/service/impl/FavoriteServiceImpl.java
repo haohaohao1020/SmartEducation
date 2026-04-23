@@ -35,7 +35,7 @@ public class FavoriteServiceImpl extends ServiceImpl<FavoriteMapper, Favorite> i
         Long studentId = UserContext.getUserId();
 
         if (isFavorited(courseId)) {
-            return;
+            throw new IllegalArgumentException("已收藏过该课程");
         }
 
         Course course = courseService.getById(courseId);
@@ -83,7 +83,9 @@ public class FavoriteServiceImpl extends ServiceImpl<FavoriteMapper, Favorite> i
     @Override
     public Page<Favorite> getMyFavorites(Integer pageNum, Integer pageSize) {
         Long studentId = UserContext.getUserId();
-        Page<Favorite> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<Favorite> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<Favorite> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Favorite::getStudentId, studentId)
                 .eq(Favorite::getDeleted, 0)

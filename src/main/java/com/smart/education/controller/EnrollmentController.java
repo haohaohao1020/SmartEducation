@@ -17,13 +17,13 @@ public class EnrollmentController {
     @PostMapping("/enroll/{courseId}")
     public Result<Void> enroll(@PathVariable Long courseId) {
         enrollmentService.enroll(courseId);
-        return Result.success("选课成功");
+        return Result.success("选课成功", null);
     }
 
     @PostMapping("/cancel/{courseId}")
     public Result<Void> cancelEnrollment(@PathVariable Long courseId) {
         enrollmentService.cancelEnrollment(courseId);
-        return Result.success("取消选课成功");
+        return Result.success("取消选课成功", null);
     }
 
     @GetMapping("/my")

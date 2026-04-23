@@ -20,7 +20,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
 
     @Override
     public Page<Course> searchCourses(CourseQueryDTO queryDTO) {
-        Page<Course> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
+        int validPageNum = (queryDTO.getPageNum() == null || queryDTO.getPageNum() < 1) ? 1 : queryDTO.getPageNum();
+        int validPageSize = (queryDTO.getPageSize() == null || queryDTO.getPageSize() < 1 || queryDTO.getPageSize() > 100) ? 10 : queryDTO.getPageSize();
+        Page<Course> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<Course> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Course::getDeleted, 0)
                 .eq(Course::getStatus, 1)
@@ -112,7 +114,9 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
     @Override
     public Page<Course> getTeacherCourses(Integer pageNum, Integer pageSize) {
         Long teacherId = UserContext.getUserId();
-        Page<Course> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<Course> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<Course> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Course::getTeacherId, teacherId)
                 .eq(Course::getDeleted, 0)

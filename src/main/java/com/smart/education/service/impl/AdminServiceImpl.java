@@ -39,7 +39,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Page<User> getUserPage(Integer pageNum, Integer pageSize, String keyword, Integer role, Integer status) {
-        Page<User> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<User> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getDeleted, 0)
                 .ne(User::getRole, 3);
@@ -103,7 +105,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Page<Course> getCoursePage(Integer pageNum, Integer pageSize, String keyword, Integer status, Integer auditStatus) {
-        Page<Course> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<Course> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<Course> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Course::getDeleted, 0);
 
@@ -149,7 +153,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Page<SubjectCategory> getSubjectCategoryPage(Integer pageNum, Integer pageSize) {
-        Page<SubjectCategory> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<SubjectCategory> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<SubjectCategory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SubjectCategory::getDeleted, 0)
                 .orderByAsc(SubjectCategory::getSort);
@@ -187,7 +193,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Page<CourseCategory> getCourseCategoryPage(Integer pageNum, Integer pageSize, Long subjectCategoryId) {
-        Page<CourseCategory> page = new Page<>(pageNum, pageSize);
+        int validPageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int validPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 10 : pageSize;
+        Page<CourseCategory> page = new Page<>(validPageNum, validPageSize);
         LambdaQueryWrapper<CourseCategory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CourseCategory::getDeleted, 0);
 
