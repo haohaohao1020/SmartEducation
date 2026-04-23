@@ -29,6 +29,7 @@ E:\LLMcode\SmartEducation\src\main\java\com\smart\education\util\JwtUtil.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\mapper\CourseCategoryMapper.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\service\AdminService.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\controller\AuthController.java
+E:\LLMcode\SmartEducation\src\main\java\com\smart\education\filter\RequestLogFilter.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\interceptor\JwtInterceptor.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\service\impl\EnrollmentServiceImpl.java
 E:\LLMcode\SmartEducation\src\main\java\com\smart\education\config\RedisConfig.java

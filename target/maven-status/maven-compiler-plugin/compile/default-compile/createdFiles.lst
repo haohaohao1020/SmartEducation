@@ -44,6 +44,7 @@ com\smart\education\service\CourseService.class
 com\smart\education\mapper\CourseCategoryMapper.class
 com\smart\education\common\GlobalExceptionHandler.class
 com\smart\education\controller\FileController.class
+com\smart\education\filter\RequestLogFilter.class
 com\smart\education\service\impl\SubjectCategoryServiceImpl.class
 com\smart\education\entity\User.class
 com\smart\education\service\impl\CourseCategoryServiceImpl.class
